@@ -11,7 +11,7 @@ Package: `com.bookswap.app`. One Activity (`MainActivity`); screens are composab
 
 ```
 app/src/main/java/com/bookswap/app/
-  nav/        Routes.kt (all NavKeys), AppNavigation.kt, Navigator
+  nav/        Routes.kt (all routes), AppNavigation.kt (the NavHost)
   ui/theme/   Color.kt, Theme.kt, Type.kt, Shape.kt, Spacing.kt
   ui/preview/ ThemePreviews.kt
   auth/       sign in, sign up, profile
@@ -117,18 +117,20 @@ light and dark, go in `docs/screenshots/`.
 - Not translated: log tags, URIs, and anything a user typed (a book title stays as typed).
 - Ask a Hebrew speaker to read every new Hebrew string.
 
-## 7. Navigation 3
+## 7. Navigation
 
-Navigation 3 only. Never `navigation-compose`, NavHost or NavController.
+Navigation Compose with type-safe routes, passing ids between screens.
 
-1. Keys are `@Serializable` classes implementing `NavKey`, all in `nav/Routes.kt`.
-2. Keys carry ids (a book id), never objects.
-3. Screens receive lambdas such as `onBookClick(id)`, never a back stack or a controller.
-4. The back stack changes only in event handlers, never in a composable body.
-5. One back stack per bottom-bar tab (`NavigationState` and `Navigator`).
-6. Dialogs are state; bottom sheets are destinations.
-7. Use `removeAt(lastIndex)`, not `removeLast()`.
-8. `docs/navigation.md` lists every key and changes in the same commit as any new key.
+1. Routes are `@Serializable` objects or classes, all in `nav/Routes.kt`. No string routes.
+2. Routes carry ids (a book id), never objects. The destination loads the data by id.
+3. One `NavHost` in `nav/AppNavigation.kt`. Screens receive lambdas such as `onBookClick(id)`,
+   never a `NavController`.
+4. Navigate only from event handlers (a click, a ViewModel event), never in a composable body.
+5. The bottom bar switches tabs with `launchSingleTop`, `saveState` and `restoreState`, so each
+   tab keeps its place.
+6. Dialogs are state in the screen; bottom sheets are `ModalBottomSheet`.
+7. Back always works and returns to where the user came from.
+8. `docs/navigation.md` lists every route and changes in the same commit as any new route.
 
 ## 8. Device, location and permissions
 
@@ -164,7 +166,7 @@ Lifecycle checklist:
 
 ## 10. Firebase and security
 
-- `google-services.json`, keystores, API keys and `../local.properties` are never committed.
+- `google-services.json`, keystores, API keys and `local.properties` are never committed.
   The Maps key lives outside Git. `.gitignore` already blocks these files.
 - Firebase Auth gives the user id. Every book stores `ownerId`.
 - Firestore and Storage Security Rules: anyone signed in may read; create, update and delete are

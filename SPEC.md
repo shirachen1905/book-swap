@@ -144,7 +144,7 @@ The app UI is in Hebrew with RTL support.
 ## 5. Non-functional requirements
 
 - **Architecture:** modular MVVM with `ViewModel`, `StateFlow` and `UiState`. Data through a Repository, dependency injection with Metro.
-- **Navigation:** type-safe routes with the navigation library taught in the course (Navigation Compose or Navigation 3), passing ids between screens.
+- **Navigation:** Navigation Compose with type-safe routes, passing ids between screens.
 - **Network and storage:** Ktor for Open Library. Room as the local source of truth. Firebase Authentication, Firestore and Storage in the cloud. Coil for images only.
 - **Performance:** no network or database work on the main thread.
 - **Permissions:** Firebase Security Rules allow a book (and its photo) to be created, edited or deleted only by the user whose id is stored as its owner, and any signed-in user can read. Rules are written and tested in the Firebase console emulator or with unit tests.
@@ -164,3 +164,4 @@ These are proposed defaults the team still needs to confirm:
 - Nearby search with a bounding box around the location, sorted by distance on the client.
 - A book not found in Open Library is saved from manual entry without API data.
 - Verifying Open Library in practice: ISBN lookup, the description field and the cover URL, including Hebrew books, and documenting the results.
+ 

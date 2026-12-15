@@ -16,7 +16,7 @@ Read SPEC.md before you write code. Details of every rule below are in docs/stan
 - Coil: showing images only, never storing them
 - Firebase Auth, Firestore and Storage
 - Maps Compose and the fused location provider
-- Navigation 3, the library taught in the course
+- Navigation Compose with type-safe routes, passing ids between screens
 - Versions live only in `gradle/libs.versions.toml`
 
 ## Commands
@@ -28,7 +28,7 @@ Read SPEC.md before you write code. Details of every rule below are in docs/stan
 ## Never
 
 - XML layouts, Fragments, AppCompat, View Binding, Material 2 (`androidx.compose.material`)
-- `navigation-compose`, NavHost or NavController (that is Navigation 2)
+- String routes, passing whole objects between screens, or a `NavController` inside a screen composable
 - Hard-coded versions, colors, dp gaps, font sizes or user-facing strings
 - Glide or Picasso; Coil is for showing images only
 - Firebase offline persistence as the cache: Room is the cache
@@ -66,11 +66,12 @@ Read SPEC.md before you write code. Details of every rule below are in docs/stan
 
 ## Navigation rules
 
-- Navigation 3 only. Keys are `@Serializable` classes implementing `NavKey`, in `nav/Routes.kt`.
-- Keys carry ids, never objects. Screens get lambdas, never a back stack or a controller.
-- The back stack changes only in event handlers, never in a composable body.
-- One back stack per bottom-bar tab. Dialogs are state; sheets are destinations.
-- Change `docs/navigation.md` in the same commit as any new key.
+- Navigation Compose with type-safe routes: each route is a `@Serializable` object or class in `nav/Routes.kt`.
+- Routes carry ids (a book id), never objects. The next screen loads the book by id.
+- One `NavHost` in `nav/AppNavigation.kt`. Screens get lambdas such as `onBookClick(id)`, never a `NavController`.
+- Navigate only from event handlers, never in a composable body.
+- The bottom bar keeps the state of each tab (`saveState` and `restoreState`).
+- Change `docs/navigation.md` in the same commit as any new route.
 
 ## Device rules
 
