@@ -56,6 +56,8 @@ The app lets people give books they have already read to their neighbors, and ea
 
 The user sees all books she uploaded, can edit text, condition and photo, and can delete a book.
 
+Only the user who uploaded a book can edit or delete it. Other users do not see the edit and delete actions, and the rule is also enforced on the server with Firebase Security Rules (Firestore and Storage), so it holds even if someone bypasses the app. Each book stores its owner's id (`ownerId`), and the rules allow writes and deletes only when the signed-in user is that owner.
+
 ## Screen map
 
 ![Screen map: all main screens are reachable from one navigation bar after login](screen-map.png)
@@ -127,7 +129,7 @@ Based on the [developer page](https://openlibrary.org/developers/api). It is use
 
 This is a course requirement for teams of three or more, and it applies to our team. The provider is Google Maps Compose.
 
-- **All shared content on the map:** every book in the system appears as a pin; books with status "given" are hidden or shown differently.
+- **All shared content on the map:** every book in the system appears as a pin; books with status "reserved" or "given" are shown in a different style and can be filtered out.
 - **Every book is linked to a location:** the pickup point is saved with the book as `latitude` and `longitude`.
 - **Device GPS location:** after the location permission request, the map centers on the user and the list is sorted by distance from her. If permission is denied, the map opens on a default location with a clear message.
 - **Tapping a pin:** opens the book details screen.

@@ -49,9 +49,10 @@ The app UI is in Hebrew with RTL support.
 - A screen lists all books the user uploaded.
 - Text, condition and photo of a book can be edited; the change is saved and shown on the map and in the list.
 - Deleting a book requires confirmation, after which it disappears from the map and list for all users.
+- Only the user who uploaded a book can edit or delete it. Other users never see the edit and delete actions, and the rule is also enforced on the server with Firebase Security Rules (Firestore and Storage), so it holds even if someone bypasses the app. The same applies to the book's photo in Storage.
 
 **M6 – Map**
-- The map shows a pin for every available book.
+- The map shows a pin for every shared book, so all the shared content is on the map. Reserved and given books are shown in a different style, and can be filtered out (S2).
 - After location permission is granted, the map centers on the device GPS location.
 - If permission is denied, the map opens on a default location and a clear message is shown.
 - Tapping a pin opens the book details screen.
@@ -75,6 +76,8 @@ The app UI is in Hebrew with RTL support.
 - One theme with light and dark schemes generated from a seed color, following the system setting.
 - On Android 12 and above dynamic color is used; older devices fall back to our schemes.
 - All text uses Typography roles, with no hard-coded colors or font sizes in screens.
+- M3 components are used as the guidelines intend: `Scaffold`, top app bar, navigation bar, cards, FAB, dialogs or bottom sheets, and snackbars.
+- Every screen has previews in light and dark. Screenshots of the main screens in light, dark and dynamic color are saved in `docs/screenshots/`.
 
 ### Should
 
@@ -141,9 +144,10 @@ The app UI is in Hebrew with RTL support.
 ## 5. Non-functional requirements
 
 - **Architecture:** modular MVVM with `ViewModel`, `StateFlow` and `UiState`. Data through a Repository, dependency injection with Metro.
-- **Navigation:** Navigation Compose with type-safe routes, passing ids between screens.
+- **Navigation:** type-safe routes with the navigation library taught in the course (Navigation Compose or Navigation 3), passing ids between screens.
 - **Network and storage:** Ktor for Open Library. Room as the local source of truth. Firebase Authentication, Firestore and Storage in the cloud. Coil for images only.
 - **Performance:** no network or database work on the main thread.
+- **Permissions:** Firebase Security Rules allow a book (and its photo) to be created, edited or deleted only by the user whose id is stored as its owner, and any signed-in user can read. Rules are written and tested in the Firebase console emulator or with unit tests.
 - **Secrets:** `google-services.json`, keystores and API keys never go into Git.
 - **Testing:** tests for every feature, and CI on every PR with ktlint or detekt.
 - **Language:** Hebrew UI with RTL support.
