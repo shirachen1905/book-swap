@@ -11,7 +11,7 @@ Package: `com.bookswap.app`. One Activity (`MainActivity`); screens are composab
 
 ```
 app/src/main/java/com/bookswap/app/
-  nav/        Routes.kt (all routes), AppNavigation.kt (the NavHost)
+  nav/        Routes.kt (all routes), AppNavigation.kt (back stack and NavDisplay)
   ui/theme/   Color.kt, Theme.kt, Type.kt, Shape.kt, Spacing.kt
   ui/preview/ ThemePreviews.kt
   auth/       sign in, sign up, profile
@@ -119,15 +119,16 @@ light and dark, go in `docs/screenshots/`.
 
 ## 7. Navigation
 
-Navigation Compose with type-safe routes, passing ids between screens.
+Navigation 3 (`androidx.navigation3`), as taught in the course (lecturer's instruction).
 
-1. Routes are `@Serializable` objects or classes, all in `nav/Routes.kt`. No string routes.
+1. Routes are `@Serializable` objects or classes that implement `NavKey`, all in `nav/Routes.kt`.
+   No string routes, no Navigation Compose (`NavHost`, `NavController`).
 2. Routes carry ids (a book id), never objects. The destination loads the data by id.
-3. One `NavHost` in `nav/AppNavigation.kt`. Screens receive lambdas such as `onBookClick(id)`,
-   never a `NavController`.
-4. Navigate only from event handlers (a click, a ViewModel event), never in a composable body.
-5. The bottom bar switches tabs with `launchSingleTop`, `saveState` and `restoreState`, so each
-   tab keeps its place.
+3. One back stack (`rememberNavBackStack`) and one `NavDisplay` with its `entryProvider`, in
+   `nav/AppNavigation.kt`. Screens receive lambdas such as `onBookClick(id)`, never the back stack.
+4. Navigate (change the back stack) only from event handlers (a click, a ViewModel event), never
+   in a composable body.
+5. The bottom bar switches tabs so that each tab keeps its place, as taught in the course.
 6. Dialogs are state in the screen; bottom sheets are `ModalBottomSheet`.
 7. Back always works and returns to where the user came from.
 8. `docs/navigation.md` lists every route and changes in the same commit as any new route.
@@ -198,7 +199,7 @@ The lifecycle for every feature: Spec, Plan, Implement, Review, Test, Release.
 
 1. Spec: the feature is an item in SPEC.md (M, S or UC id).
 2. Plan: in plan mode, saved as `docs/plans/<feature>.md`, with the lifecycle and state marked.
-3. Implement: on a branch named `feature/<short-name>`. Small commits with clear messages.
+3. Implement: on a branch named `feat/<short-name>`, `fix/<short-name>` or `chore/<short-name>`. Small commits with clear messages.
 4. Review: the reviewer subagent first (read-only, never shares the builder's context), then a
    teammate, in a pull request.
 5. Test: CI on the pull request, and the device matrix when it applies.

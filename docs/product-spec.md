@@ -143,7 +143,7 @@ Based on the final project brief and the course material.
 
 - **Architecture:** modular MVVM. Each screen has a `ViewModel` with `StateFlow` and `UiState`, and data comes from a Repository.
 - **Dependency injection:** Metro.
-- **Navigation:** Navigation Compose with type-safe routes, passing the book id between screens.
+- **Navigation:** Navigation 3 (`androidx.navigation3`), as taught in the course, with `NavKey` routes that pass the book id between screens.
 - **Network:** Ktor, for Open Library calls.
 - **Auth and cloud:** Firebase Authentication (sign up, login, persistent login, logout), Firestore for book data and Firebase Storage for images. Server code is not graded.
 - **Local storage:** Room, caching objects and images. Local storage is the source of truth for the screen, and the network updates it. Firebase's own offline persistence does not count as local storage for the course.
