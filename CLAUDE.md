@@ -19,6 +19,14 @@ Read SPEC.md before you write code. Details of every rule below are in docs/stan
 - Navigation 3 (`androidx.navigation3`), the navigation library taught in the course; routes are `NavKey` keys that carry ids
 - Versions live only in `gradle/libs.versions.toml`
 
+## Architecture
+
+- Modular MVVM: screens and ViewModels live in feature folders.
+- Repositories in `data/` are the only layer that touches Room, Ktor and Firebase.
+- Room is the source of truth.
+- Metro builds the graph in `di/`.
+- Details: docs/standards.md sections 1 and 2.
+
 ## Commands
 
 - `./gradlew assembleDebug` must pass on a clean clone
@@ -68,9 +76,9 @@ Read SPEC.md before you write code. Details of every rule below are in docs/stan
 
 - Navigation 3: each route is a `@Serializable` object or class that implements `NavKey`, all in `nav/Routes.kt`.
 - Routes carry ids (a book id), never objects. The next screen loads the book by id.
-- One back stack (`rememberNavBackStack`) and one `NavDisplay` with its `entryProvider`, in `nav/AppNavigation.kt`. Screens get lambdas such as `onBookClick(id)`, never the back stack.
+- One back stack per bottom-bar tab (each from `rememberNavBackStack`), kept in a `NavigationState` class, and one `NavDisplay` that shows the stacks in use, in `nav/`. Every move goes through one `Navigator` class (`navigate`, `reselect`, `goBack`). Only the app navigation code in `nav/AppNavigation.kt` calls it; screens get lambdas such as `onBookClick(id)`, never a back stack or the Navigator.
 - Navigate (change the back stack) only from event handlers, never in a composable body.
-- The bottom bar keeps the place of each tab, as taught in the course.
+- Switching tabs keeps each tab's own back stack, so every tab returns to where the user was (lesson 6).
 - Change `docs/navigation.md` in the same commit as any new route.
 
 ## Device rules

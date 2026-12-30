@@ -11,7 +11,8 @@ Package: `com.bookswap.app`. One Activity (`MainActivity`); screens are composab
 
 ```
 app/src/main/java/com/bookswap/app/
-  nav/        Routes.kt (all routes), AppNavigation.kt (back stack and NavDisplay)
+  nav/        Routes.kt (all routes), NavigationState.kt (tab back stacks),
+              Navigator.kt (every move), AppNavigation.kt (NavDisplay)
   ui/theme/   Color.kt, Theme.kt, Type.kt, Shape.kt, Spacing.kt
   ui/preview/ ThemePreviews.kt
   auth/       sign in, sign up, profile
@@ -54,6 +55,8 @@ Review checklist (every diff):
 6. Dates are `Instant`, never Strings, and never compared as Strings.
 7. No mutable shared state: no `var` in an `object`.
 8. JSON through kotlinx.serialization; no hand-rolled `JSONObject`.
+9. Never `removeLast()` or `removeFirst()` on a list; use `removeAt(lastIndex)` or `removeAt(0)`.
+   They crash on Android 14 and older, and our `minSdk` is 26.
 
 In a coroutine, never catch `Exception` or use `runCatching` without rethrowing
 `CancellationException`. `suspend` alone moves nothing off the main thread: use
@@ -105,8 +108,8 @@ UI checklist (every screen):
 7. Touch targets at least 48 dp; meaningful icons have a description, decorative ones have `null`.
 8. Every component has `@ThemePreviews`.
 
-Each screen is checked in dark mode, Hebrew and font size 200%. Screenshots of the app's screens,
-light and dark, go in `docs/screenshots/`.
+Each screen is checked in dark mode, Hebrew and font size 200%. Screenshots of the main screens in
+light, dark and dynamic color go in `docs/screenshots/`.
 
 ## 6. Hebrew, RTL and strings
 
@@ -124,14 +127,29 @@ Navigation 3 (`androidx.navigation3`), as taught in the course (lecturer's instr
 1. Routes are `@Serializable` objects or classes that implement `NavKey`, all in `nav/Routes.kt`.
    No string routes, no Navigation Compose (`NavHost`, `NavController`).
 2. Routes carry ids (a book id), never objects. The destination loads the data by id.
-3. One back stack (`rememberNavBackStack`) and one `NavDisplay` with its `entryProvider`, in
-   `nav/AppNavigation.kt`. Screens receive lambdas such as `onBookClick(id)`, never the back stack.
+3. One back stack per bottom-bar tab (each from `rememberNavBackStack`), kept in a
+   `NavigationState` class, and one `NavDisplay` that shows the stacks in use. Every move goes
+   through one `Navigator` class (`navigate`, `reselect`, `goBack`). Only the app navigation code
+   in `nav/AppNavigation.kt` (the `entryProvider`, the bottom bar and `NavDisplay`'s `onBack`)
+   calls the Navigator; screens receive lambdas such as `onBookClick(id)`, never a back stack or
+   the Navigator.
 4. Navigate (change the back stack) only from event handlers (a click, a ViewModel event), never
    in a composable body.
-5. The bottom bar switches tabs so that each tab keeps its place, as taught in the course.
+5. The bottom bar switches the current tab through the Navigator. Each tab has its own back stack
+   in `NavigationState`, so it returns to where the user was (lesson 6).
 6. Dialogs are state in the screen; bottom sheets are `ModalBottomSheet`.
-7. Back always works and returns to where the user came from.
-8. `docs/navigation.md` lists every route and changes in the same commit as any new route.
+7. Back pops the current tab's stack. At the root of any tab other than the start tab it switches
+   to the start tab; at the root of the start tab it leaves the app. Up does the same as Back. The
+   `Navigator` has unit tests for these cases.
+8. `docs/navigation.md` holds the graph (Mermaid), the start, the tabs, which screens are
+   destinations and which are state, and a table of what Back does from each screen. It lists
+   every route and changes in the same commit as any new route.
+9. No `BackHandler` inside screens: `NavDisplay`'s `onBack` handles system Back and predictive
+   back. The only exception is a screen with unsaved changes asking before leaving.
+10. `NavKey` keys need the Kotlin serialization plugin. Never add `navigation-compose`.
+11. `docs/back-button-test.md` lists the device checks; run it after every navigation change.
+12. `navigate()` ignores a key that is already on top of the current stack, so a double tap opens
+    a screen once. The `Navigator` has a unit test for it.
 
 ## 8. Device, location and permissions
 
@@ -184,14 +202,17 @@ Lifecycle checklist:
 - A test checks one behavior with a meaningful assert. Never weaken a test to make it pass.
 - Parsing tests use bad input too: a book with no cover, a missing field, malformed JSON.
 - `./gradlew test` is green before every PR.
+- For every feature, break the logic once on purpose, see the test fail, undo it, and say so in
+  the pull request.
 
 ## 12. Lint and CI
 
 - ktlint (`./gradlew ktlintCheck`) and `./gradlew test` and `./gradlew assembleDebug` run in
   GitHub Actions on every pull request. CI also checks that `docs/standards.md` exists and is
   referenced from CLAUDE.md.
-- A red CI blocks the merge.
-- The release is a tagged GitHub release with the APK attached.
+- A pull request merges to `main` only when CI is green.
+- The submitted version is a tagged GitHub release with a signed release APK. The release
+  keystore stays outside Git.
 
 ## 13. Git and the agentic workflow
 
@@ -203,7 +224,7 @@ The lifecycle for every feature: Spec, Plan, Implement, Review, Test, Release.
 4. Review: the reviewer subagent first (read-only, never shares the builder's context), then a
    teammate, in a pull request.
 5. Test: CI on the pull request, and the device matrix when it applies.
-6. Release: a tagged release with the APK.
+6. Release: a tagged release with the signed release APK.
 
 Rules:
 

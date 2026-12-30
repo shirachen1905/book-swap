@@ -17,7 +17,8 @@ not share the builder's context. Judge only what is in the diff and the files it
    If either is missing, that is a finding.
 3. Check the diff against the checklists in `docs/standards.md` and the rules in CLAUDE.md:
     - Kotlin (section 3): no `!!`, no swallowed exceptions, no `GlobalScope` or `runBlocking`,
-      dates are `Instant`, JSON through kotlinx.serialization.
+      dates are `Instant`, JSON through kotlinx.serialization, no `removeLast()` or `removeFirst()`
+      on a list (use `removeAt`).
     - State and lists (section 4): one owner per state, `rememberSaveable` for typed or picked
       values, no mutable collections in state, lazy lists with keys, no work in a composable body,
       Loading, Empty, Error and Content all exist.
@@ -25,10 +26,14 @@ not share the builder's context. Judge only what is in the diff and the files it
       or font sizes outside `ui/theme`, no fixed height on text, modifier order, 48 dp targets,
       `@ThemePreviews` on every component.
     - Strings and RTL (section 6): every string in English and Hebrew resources, `start` and `end`.
-    - Navigation (section 7): Navigation 3 only (no `NavHost` or `NavController`), `NavKey` routes in
-      `nav/Routes.kt` carry ids, screens get lambdas and never the back stack, the back stack
-      changes only in event handlers,
-      `docs/navigation.md` updated with any new route.
+    - Navigation (section 7): Navigation 3 only (no `NavHost`, `NavController` or
+      `navigation-compose`), `NavKey` routes in `nav/Routes.kt` carry ids, one back stack per
+      bottom-bar tab in `NavigationState`, one `NavDisplay`, every move through the `Navigator`,
+      which only `nav/AppNavigation.kt` calls; screens get lambdas, never a back stack or the
+      Navigator; back stacks change only in event handlers; `navigate()` ignores a key already on
+      top of the current stack, with a `Navigator` unit test; no `BackHandler` in screens except
+      to ask about unsaved changes; `docs/navigation.md` updated with any new route; `Navigator`
+      unit tests for the Back cases; `docs/back-button-test.md` run after a navigation change.
     - Device (section 8): every register has its unregister, no Context in an object, least
       permission with a denial path.
     - Data and security (sections 2, 9, 10): Room is the source of truth, Open Library through
