@@ -116,41 +116,42 @@ The app UI is in Hebrew with RTL support.
 
 - **Precondition:** the user is logged in.
 - **Main flow:**
-  1. Taps the add button.
-  2. Enters a title or ISBN and taps "Search".
-  3. Chooses a result, and the details are filled in.
-  4. Photographs her copy, chooses a condition and adds a note.
-  5. Chooses a pickup point and saves.
-  6. The book appears on the map and in the list with status "available".
+    1. Taps the add button.
+    2. Enters a title or ISBN and taps "Search".
+    3. Chooses a result, and the details are filled in.
+    4. Photographs her copy, chooses a condition and adds a note.
+    5. Chooses a pickup point and saves.
+    6. The book appears on the map and in the list with status "available".
 - **Alternatives:** no result or a network error, so she enters the details by hand. No camera or location permission, so a message is shown and she can pick a point manually.
 
 ### UC4 – Find a nearby book
 
 - **Precondition:** the user is logged in.
 - **Main flow:**
-  1. Opens the map, which centers on GPS after permission is granted.
-  2. Sees available books as pins, and in the list sorted by distance.
-  3. Taps a pin or a list item and opens the book details.
+    1. Opens the map, which centers on GPS after permission is granted.
+    2. Sees available books as pins, and in the list sorted by distance.
+    3. Taps a pin or a list item and opens the book details.
 - **Alternative:** permission is denied, so the map opens on a default location with a message.
 
 ### UC7 – Request a book (Should)
 
 - **Precondition:** the user is logged in and the book is available.
 - **Main flow:**
-  1. Taps "Request this book" on the details screen.
-  2. The owner sees the request in "My books" and marks "reserved" or "given".
-  3. The updated status appears for all users.
+    1. Taps "Request this book" on the details screen.
+    2. The owner sees the request in "My books" and marks "reserved" or "given".
+    3. The updated status appears for all users.
 
 ## 5. Non-functional requirements
 
 - **Architecture:** modular MVVM with `ViewModel`, `StateFlow` and `UiState`. Data through a Repository, dependency injection with Metro.
-- **Navigation:** Navigation Compose with type-safe routes, passing ids between screens.
+- **Navigation:** Navigation 3 (`androidx.navigation3`), as taught in the course, with `NavKey` routes that pass ids between screens.
 - **Network and storage:** Ktor for Open Library. Room as the local source of truth. Firebase Authentication, Firestore and Storage in the cloud. Coil for images only.
 - **Performance:** no network or database work on the main thread.
 - **Permissions:** Firebase Security Rules allow a book (and its photo) to be created, edited or deleted only by the user whose id is stored as its owner, and any signed-in user can read. Rules are written and tested in the Firebase console emulator or with unit tests.
 - **Secrets:** `google-services.json`, keystores and API keys never go into Git.
 - **Testing:** tests for every feature, and CI on every PR with ktlint or detekt.
 - **Language:** Hebrew UI with RTL support.
+- **Minimum Android version:** `minSdk 26`, so devices below Android 12 use the seed-color fallback (M10).
 
 ## 6. Out of scope
 
@@ -164,4 +165,3 @@ These are proposed defaults the team still needs to confirm:
 - Nearby search with a bounding box around the location, sorted by distance on the client.
 - A book not found in Open Library is saved from manual entry without API data.
 - Verifying Open Library in practice: ISBN lookup, the description field and the cover URL, including Hebrew books, and documenting the results.
- 

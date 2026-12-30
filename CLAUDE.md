@@ -16,8 +16,16 @@ Read SPEC.md before you write code. Details of every rule below are in docs/stan
 - Coil: showing images only, never storing them
 - Firebase Auth, Firestore and Storage
 - Maps Compose and the fused location provider
-- Navigation Compose with type-safe routes, passing ids between screens
+- Navigation 3 (`androidx.navigation3`), the navigation library taught in the course; routes are `NavKey` keys that carry ids
 - Versions live only in `gradle/libs.versions.toml`
+
+## Architecture
+
+- Modular MVVM: screens and ViewModels live in feature folders.
+- Repositories in `data/` are the only layer that touches Room, Ktor and Firebase.
+- Room is the source of truth.
+- Metro builds the graph in `di/`.
+- Details: docs/standards.md sections 1 and 2.
 
 ## Commands
 
@@ -28,7 +36,7 @@ Read SPEC.md before you write code. Details of every rule below are in docs/stan
 ## Never
 
 - XML layouts, Fragments, AppCompat, View Binding, Material 2 (`androidx.compose.material`)
-- String routes, passing whole objects between screens, or a `NavController` inside a screen composable
+- Navigation Compose (`NavHost`, `NavController`), string routes, passing whole objects between screens, or the back stack inside a screen composable
 - Hard-coded versions, colors, dp gaps, font sizes or user-facing strings
 - Glide or Picasso; Coil is for showing images only
 - Firebase offline persistence as the cache: Room is the cache
@@ -66,11 +74,11 @@ Read SPEC.md before you write code. Details of every rule below are in docs/stan
 
 ## Navigation rules
 
-- Navigation Compose with type-safe routes: each route is a `@Serializable` object or class in `nav/Routes.kt`.
+- Navigation 3: each route is a `@Serializable` object or class that implements `NavKey`, all in `nav/Routes.kt`.
 - Routes carry ids (a book id), never objects. The next screen loads the book by id.
-- One `NavHost` in `nav/AppNavigation.kt`. Screens get lambdas such as `onBookClick(id)`, never a `NavController`.
-- Navigate only from event handlers, never in a composable body.
-- The bottom bar keeps the state of each tab (`saveState` and `restoreState`).
+- One back stack per bottom-bar tab (each from `rememberNavBackStack`), kept in a `NavigationState` class, and one `NavDisplay` that shows the stacks in use, in `nav/`. Every move goes through one `Navigator` class (`navigate`, `reselect`, `goBack`). Only the app navigation code in `nav/AppNavigation.kt` calls it; screens get lambdas such as `onBookClick(id)`, never a back stack or the Navigator.
+- Navigate (change the back stack) only from event handlers, never in a composable body.
+- Switching tabs keeps each tab's own back stack, so every tab returns to where the user was (lesson 6).
 - Change `docs/navigation.md` in the same commit as any new route.
 
 ## Device rules
@@ -83,7 +91,7 @@ Read SPEC.md before you write code. Details of every rule below are in docs/stan
 ## Agents
 
 - The builder writes. The reviewer reviews, read-only. The builder never approves its own work.
-- Plan first, in plan mode. Save the plan in `docs/plans/`. Work on a feature branch.
+- Plan first, in plan mode. Save the plan in `docs/plans/`. Work on a `feat/`, `fix/` or `chore/` branch.
 - Every real finding goes into REVIEW_LOG.md: Generated, Why wrong, Found by, Fix, Rule.
 - When an agent repeats a mistake, fix this file, the skill or the agent in the same commit.
 - Skills live in `.claude/skills/`, agents in `.claude/agents/`. Rules go here, steps go in skills, roles go in agents.
